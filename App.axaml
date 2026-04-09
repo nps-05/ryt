@@ -1,0 +1,184 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="RYT.App"
+             RequestedThemeVariant="Dark">
+
+    <Application.Resources>
+        <!-- CORE BACKGROUND / SURFACE -->
+        <Color x:Key="ColourBg">#1E1F24</Color>
+        <Color x:Key="ColourSurface">#252631</Color>
+        <Color x:Key="ColourSurfaceAlt">#2F3140</Color>
+        <Color x:Key="ColourSurfaceDeep">#16171C</Color>
+
+        <!-- TEXT -->
+        <Color x:Key="ColourText">#D1D5DB</Color>
+        <Color x:Key="ColourTextStrong">#E5E7EB</Color>
+        <Color x:Key="ColourMuted">#8A8FA3</Color>
+        <Color x:Key="ColourDisabledText">#555570</Color>
+
+        <!-- PRIMARY (BLUE SYSTEM) -->
+        <Color x:Key="ColourAccent">#60A5FA</Color>
+        <Color x:Key="ColourAccentHover">#3B82F6</Color>
+        <Color x:Key="ColourAccentSoft">#93C5FD</Color>
+        <Color x:Key="ColourAccentActive">#1E3A5F</Color>
+
+        <!-- STATES / UI -->
+        <Color x:Key="ColourSuccess">#22C55E</Color>
+        <Color x:Key="ColourWarning">#F59E0B</Color>
+        <Color x:Key="ColourDanger">#EF4444</Color>
+        <Color x:Key="ColourInactive">#2A2B38</Color>
+        <Color x:Key="ColourBorder">#2F3140</Color>
+        <Color x:Key="ColourShadow">#88000000</Color>
+        <Color x:Key="ColourSelectionBg">#2A2F45</Color>
+        <Color x:Key="ColourToggleBg">#1E3A5F</Color>
+        <Color x:Key="ColourToggleOff">#2A2B38</Color>
+
+        <!-- SolidColorBrushes -->
+        <SolidColorBrush x:Key="BrushBg" Color="{StaticResource ColourBg}"/>
+        <SolidColorBrush x:Key="BrushSurface" Color="{StaticResource ColourSurface}"/>
+        <SolidColorBrush x:Key="BrushSurfaceAlt" Color="{StaticResource ColourSurfaceAlt}"/>
+        <SolidColorBrush x:Key="BrushSurfaceDeep" Color="{StaticResource ColourSurfaceDeep}"/>
+        <SolidColorBrush x:Key="BrushText" Color="{StaticResource ColourText}"/>
+        <SolidColorBrush x:Key="BrushTextStrong" Color="{StaticResource ColourTextStrong}"/>
+        <SolidColorBrush x:Key="BrushMuted" Color="{StaticResource ColourMuted}"/>
+        <SolidColorBrush x:Key="BrushDisabledText" Color="{StaticResource ColourDisabledText}"/>
+        <SolidColorBrush x:Key="BrushAccent" Color="{StaticResource ColourAccent}"/>
+        <SolidColorBrush x:Key="BrushAccentHover" Color="{StaticResource ColourAccentHover}"/>
+        <SolidColorBrush x:Key="BrushAccentSoft" Color="{StaticResource ColourAccentSoft}"/>
+        <SolidColorBrush x:Key="BrushAccentActive" Color="{StaticResource ColourAccentActive}"/>
+        <SolidColorBrush x:Key="BrushSuccess" Color="{StaticResource ColourSuccess}"/>
+        <SolidColorBrush x:Key="BrushWarning" Color="{StaticResource ColourWarning}"/>
+        <SolidColorBrush x:Key="BrushDanger" Color="{StaticResource ColourDanger}"/>
+        <SolidColorBrush x:Key="BrushInactive" Color="{StaticResource ColourInactive}"/>
+        <SolidColorBrush x:Key="BrushBorder" Color="{StaticResource ColourBorder}"/>
+        <SolidColorBrush x:Key="BrushShadow" Color="{StaticResource ColourShadow}"/>
+        <SolidColorBrush x:Key="BrushSelectionBg" Color="{StaticResource ColourSelectionBg}"/>
+        <SolidColorBrush x:Key="BrushToggleBg" Color="{StaticResource ColourToggleBg}"/>
+        <SolidColorBrush x:Key="BrushToggleOff" Color="{StaticResource ColourToggleOff}"/>
+    </Application.Resources>
+
+    <Application.Styles>
+        <FluentTheme />
+
+        <!-- Override global font -->
+        <Style Selector="TextBlock">
+            <Setter Property="FontFamily" Value="Inter"/>
+            <Setter Property="Foreground"  Value="{StaticResource BrushText}"/>
+        </Style>
+        <Style Selector="TextBox">
+            <Setter Property="FontFamily" Value="Inter"/>
+        </Style>
+        <Style Selector="Button">
+            <Setter Property="FontFamily" Value="Inter"/>
+            <Setter Property="Cursor"     Value="Hand"/>
+        </Style>
+
+        <!-- Flat ghost button base -->
+        <Style Selector="Button.ghost">
+            <Setter Property="Background"       Value="Transparent"/>
+            <Setter Property="BorderThickness"  Value="0"/>
+            <Setter Property="Padding"          Value="6,4"/>
+            <Setter Property="CornerRadius"     Value="6"/>
+            <Setter Property="Foreground"       Value="{StaticResource BrushMuted}"/>
+        </Style>
+        <Style Selector="Button.ghost:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource BrushSurfaceAlt}"/>
+        </Style>
+        <Style Selector="Button.ghost:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource BrushBorder}"/>
+        </Style>
+
+        <!-- Close button -->
+        <Style Selector="Button.closeBtn">
+            <Setter Property="Background"       Value="Transparent"/>
+            <Setter Property="BorderThickness"  Value="0"/>
+            <Setter Property="Padding"          Value="6,4"/>
+            <Setter Property="CornerRadius"     Value="6"/>
+            <Setter Property="Foreground"       Value="{StaticResource BrushMuted}"/>
+        </Style>
+        <Style Selector="Button.closeBtn:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource BrushDanger}"/>
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource BrushTextStrong}"/>
+        </Style>
+
+        <!-- Accent filled button -->
+        <Style Selector="Button.accent">
+            <Setter Property="Background"      Value="{StaticResource BrushAccent}"/>
+            <Setter Property="Foreground"      Value="{StaticResource BrushTextStrong}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius"    Value="8"/>
+            <Setter Property="Padding"         Value="0,10"/>
+        </Style>
+        <Style Selector="Button.accent:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource BrushAccentHover}"/>
+        </Style>
+        <Style Selector="Button.accent:disabled /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource BrushInactive}"/>
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource BrushDisabledText}"/>
+        </Style>
+
+        <!-- Dark secondary button -->
+        <Style Selector="Button.secondary">
+            <Setter Property="Background"      Value="{DynamicResource BrushSurfaceAlt}"/>
+            <Setter Property="Foreground"      Value="{StaticResource BrushText}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius"    Value="8"/>
+            <Setter Property="Padding"         Value="0,10"/>
+        </Style>
+        <Style Selector="Button.secondary:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource BrushBorder}"/>
+        </Style>
+        <Style Selector="Button.secondary:disabled /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource BrushSurfaceDeep}"/>
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource BrushDisabledText}"/>
+        </Style>
+
+        <!-- Danger secondary button -->
+        <Style Selector="Button.danger">
+            <Setter Property="Background"      Value="{DynamicResource BrushSurfaceAlt}"/>
+            <Setter Property="Foreground"      Value="{StaticResource BrushDanger}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="CornerRadius"    Value="8"/>
+            <Setter Property="Padding"         Value="0,10"/>
+        </Style>
+        <Style Selector="Button.danger:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource BrushDanger}"/>
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource BrushTextStrong}"/>
+        </Style>
+        <Style Selector="Button.danger:disabled /template/ ContentPresenter">
+            <Setter Property="TextElement.Foreground" Value="{DynamicResource BrushDisabledText}"/>
+            <Setter Property="Background" Value="{DynamicResource BrushSurfaceDeep}"/>
+        </Style>
+
+        <!-- TextBox styling -->
+        <Style Selector="TextBox">
+            <Setter Property="Background"           Value="{DynamicResource BrushSurfaceDeep}"/>
+            <Setter Property="Foreground"           Value="{StaticResource BrushText}"/>
+            <Setter Property="BorderBrush"          Value="{DynamicResource BrushBorder}"/>
+            <Setter Property="BorderThickness"      Value="1"/>
+            <Setter Property="CornerRadius"         Value="6"/>
+            <Setter Property="Padding"              Value="8,6"/>
+            <Setter Property="CaretBrush"           Value="{DynamicResource BrushAccentSoft}"/>
+            <Setter Property="SelectionBrush"       Value="{DynamicResource BrushAccent}"/>
+        </Style>
+        <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
+            <Setter Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
+        </Style>
+
+        <!-- ToggleButton (pin) -->
+        <Style Selector="ToggleButton.pin">
+            <Setter Property="Background"       Value="Transparent"/>
+            <Setter Property="BorderThickness"  Value="0"/>
+            <Setter Property="Padding"          Value="6,4"/>
+            <Setter Property="CornerRadius"     Value="6"/>
+            <Setter Property="Foreground"       Value="{StaticResource BrushMuted}"/>
+        </Style>
+        <Style Selector="ToggleButton.pin:checked /template/ ContentPresenter">
+            <Setter Property="Background"                Value="{DynamicResource BrushToggleBg}"/>
+            <Setter Property="TextElement.Foreground"    Value="{DynamicResource BrushAccentSoft}"/>
+        </Style>
+        <Style Selector="ToggleButton.pin:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource BrushToggleOff}"/>
+        </Style>
+    </Application.Styles>
+</Application>

@@ -1,0 +1,395 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:RYT.ViewModels"
+        xmlns:ctrl="using:RYT.Controls"
+        xmlns:svg="clr-namespace:Avalonia.Svg.Skia;assembly=Avalonia.Svg.Skia"
+        x:Class="RYT.Views.MainWindow"
+        x:CompileBindings="False"
+        Title="RYT — RobinYourTime"
+        Width="330" Height="585"
+        MinWidth="330" MinHeight="585"
+        MaxWidth="330" MaxHeight="585"
+        CanResize="False"
+        SystemDecorations="None"
+        Background="Transparent"
+        Topmost="{Binding IsTopmost}"
+        x:Name="RootWindow"
+        WindowStartupLocation="CenterScreen">
+
+    <!-- Drop-shadow outer border + rounded corners -->
+    <Border CornerRadius="14"
+            Background="{StaticResource BrushBg}"
+            BoxShadow="0 8 40 0 #88000000">
+        <Grid RowDefinitions="44,*">
+
+            <!-- ══════════════════════════════════════════════
+                 TITLE BAR  (drag target)
+            ════════════════════════════════════════════════ -->
+            <Border Grid.Row="0"
+                    Background="{DynamicResource BrushSurfaceDeep}"
+                    CornerRadius="14,14,0,0"
+                    PointerPressed="TitleBar_PointerPressed">
+                <Grid ColumnDefinitions="Auto,*,Auto" Margin="14,0">
+
+                    <!-- Logo -->
+                    <StackPanel Grid.Column="0" Orientation="Horizontal"
+                                VerticalAlignment="Center" Spacing="6">
+                        <TextBlock Text="Ryt" FontSize="13" 
+                        FontWeight="Bold" 
+                        Foreground="{StaticResource BrushText}" 
+                        VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <!-- Window controls -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal"
+                                VerticalAlignment="Center" Spacing="2">
+                        <ToggleButton Classes="pin"
+                                      IsChecked="{Binding IsTopmost}"
+                                      ToolTip.Tip="Always on top">
+                            <svg:Svg Path="{Binding PinIcon}" Width="14" Height="14" />
+                        </ToggleButton>
+                        <Button Classes="ghost" Click="MinimizeButton_Click"
+                                ToolTip.Tip="Minimise">
+                            <TextBlock Text="—" FontSize="12"/>
+                        </Button>
+                        <Button Classes="closeBtn" Click="CloseButton_Click"
+                                ToolTip.Tip="Close">
+                            <TextBlock Text="✕" FontSize="12"/>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ══════════════════════════════════════════════
+                 MAIN CONTENT AREA
+            ════════════════════════════════════════════════ -->
+            <Grid Grid.Row="1">
+
+                <!-- ─── TIMER PANEL ──────────────────────── -->
+                <ScrollViewer IsVisible="{Binding !IsShowingSummary}"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="16,10,16,14" Spacing="0">
+
+                        <!-- Current task name -->
+                        <TextBlock Text="{Binding CurrentTaskName}"
+                                   Opacity="{Binding TaskNameOpacity}"
+                                   FontSize="18" FontWeight="SemiBold"
+                                   HorizontalAlignment="Center"
+                                   TextAlignment="Center"
+                                   TextWrapping="Wrap"
+                                   MaxHeight="52"
+                                   Margin="0,0,0,10">
+                            <TextBlock.Transitions>
+                                <Transitions>
+                                    <DoubleTransition Property="Opacity" Duration="0:0:0.2"/>
+                                </Transitions>
+                            </TextBlock.Transitions>
+                        </TextBlock>
+
+                        <!-- Arc ring + centre text -->
+                        <Grid Width="190" Height="190"
+                              HorizontalAlignment="Center"
+                              Margin="0,0,0,10">
+
+                            <ctrl:ArcRing Progress="{Binding ProgressPercent}"
+                                          StrokeThickness="15"
+                                          TrackBrush="{DynamicResource BrushInactive}"
+                                          ProgressBrush="{DynamicResource BrushAccent}"
+                                          IsWarning="{Binding IsWarning}"/>
+
+                            <StackPanel VerticalAlignment="Center"
+                                        HorizontalAlignment="Center"
+                                        Spacing="2">
+                                <TextBlock Text="{Binding TimeRemainingDisplay}"
+                                           FontSize="36" FontWeight="Bold"
+                                           HorizontalAlignment="Center"
+                                           Foreground="{StaticResource BrushText}">
+                                    <TextBlock.Transitions>
+                                        <Transitions>
+                                            <DoubleTransition Property="Opacity" Duration="0:0:0.15"/>
+                                        </Transitions>
+                                    </TextBlock.Transitions>
+                                </TextBlock>
+                                <TextBlock Text="{Binding CycleText}"
+                                           FontSize="11"
+                                           HorizontalAlignment="Center"
+                                           Foreground="{StaticResource BrushAccentLight}"/>
+                                <TextBlock Text="{Binding TaskProgressText}"
+                                           FontSize="10"
+                                           HorizontalAlignment="Center"
+                                           Foreground="{StaticResource BrushMuted}"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- ─── Control buttons ──────────── -->
+                        <Grid ColumnDefinitions="*,*,*" Margin="0,4,0,16">
+
+                            <!-- Start / Pause / Resume -->
+                            <Button Grid.Column="0"
+                                    Command="{Binding StartPauseCommand}"
+                                    IsEnabled="{Binding HasTasks}"
+                                    Classes="accent"
+                                    Margin="0,0,4,0"
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Center">
+                                <svg:Svg Path="{Binding StartPauseIcon}" Width="18" Height="18" />
+                            </Button>
+
+                            <!-- Skip task -->
+                            <Button Grid.Column="1"
+                                    Command="{Binding SkipTaskCommand}"
+                                    IsEnabled="{Binding IsRunning}"
+                                    Classes="secondary"
+                                    Margin="0,0,4,0"
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Center">
+                                <svg:Svg Path="avares://RYT/icons/skip-forward.svg" Width="18" Height="18" />
+                            </Button>
+
+                            <!-- End session -->
+                            <Button Grid.Column="2"
+                                    Command="{Binding EndSessionCommand}"
+                                    IsEnabled="{Binding IsRunning}"
+                                    Classes="danger"
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Center">
+                                <svg:Svg Path="avares://RYT/icons/square.svg" Width="18" Height="18" />
+                            </Button>
+                        </Grid>
+
+                        <!-- ─── Task queue list ─────────── -->
+                        <Border Background="{DynamicResource BrushSurfaceDeep}" CornerRadius="10"
+                                Padding="6" Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBlock Text="TASK QUEUE"
+                                           FontSize="9" FontWeight="Bold"
+                                           Foreground="{StaticResource BrushMuted}"
+                                           Margin="6,4,0,6"
+                                           Opacity="0.7"/>
+
+                                <ItemsControl ItemsSource="{Binding Tasks}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:TaskItemViewModel">
+                                            <Border Margin="0,1" Padding="8,6"
+                                                    CornerRadius="7"
+                                                    Background="{Binding BackgroundBrush}">
+                                                <Grid ColumnDefinitions="14,*,Auto,28">
+
+                                                    <!-- Active indicator dot -->
+                                                    <Ellipse Grid.Column="0"
+                                                             Width="7" Height="7"
+                                                             Fill="{Binding DotBrush}"
+                                                             VerticalAlignment="Center"/>
+
+                                                    <!-- Task name -->
+                                                    <TextBlock Grid.Column="1"
+                                                               Text="{Binding Name}"
+                                                               Foreground="{Binding NameForeground}"
+                                                               FontSize="13"
+                                                               TextTrimming="CharacterEllipsis"
+                                                               VerticalAlignment="Center"
+                                                               Margin="4,0,0,0"/>
+
+                                                    <!-- Duration pill -->
+                                                    <Border Grid.Column="2"
+                                                            Background="{DynamicResource BrushSurfaceAlt}"
+                                                            CornerRadius="4"
+                                                            Padding="5,2"
+                                                            VerticalAlignment="Center"
+                                                            Margin="6,0">
+                                                        <TextBlock Text="{Binding DurationText}"
+                                                                   FontSize="10"
+                                                                   Foreground="{StaticResource BrushMuted}"/>
+                                                    </Border>
+
+                                                    <!-- Delete -->
+                                                    <Button Grid.Column="3"
+                                                            Command="{Binding DeleteCommand}"
+                                                            Classes="ghost"
+                                                            Padding="4,3"
+                                                            CornerRadius="5"
+                                                            FontSize="11"
+                                                            HorizontalAlignment="Center"
+                                                            VerticalAlignment="Center"
+                                                            Content="✕"/>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <!-- Empty state hint -->
+                                <TextBlock IsVisible="{Binding !HasTasks}"
+                                           Text="No tasks yet — add one below"
+                                           FontSize="11"
+                                           HorizontalAlignment="Center"
+                                           Foreground="{StaticResource BrushMuted}"
+                                           Margin="0,10" Opacity="0.5"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- ─── Add task form ────────────── -->
+                        <Border Background="{DynamicResource BrushSurfaceDeep}" CornerRadius="10"
+                                Padding="10,8" Margin="0,0,0,10">
+                            <StackPanel Spacing="6">
+                                <Grid ColumnDefinitions="*,74,32">
+                                    <TextBox Grid.Column="0"
+                                             Text="{Binding NewTaskName}"
+                                             Watermark="Task name…"
+                                             Margin="0,0,6,0"
+                                             x:Name="TaskNameBox"/>
+                                    <TextBox Grid.Column="1"
+                                             Text="{Binding NewTaskDuration}"
+                                             Watermark="30m"
+                                             Margin="0,0,6,0"
+                                             x:Name="DurationBox"/>
+                                    <Button Grid.Column="2"
+                                            Command="{Binding AddTaskCommand}"
+                                            Classes="accent"
+                                            FontSize="20" FontWeight="Bold"
+                                            Padding="0"
+                                            HorizontalAlignment="Stretch"
+                                            HorizontalContentAlignment="Center"
+                                            VerticalContentAlignment="Center"
+                                            Height="32"
+                                            Content="+"/>
+                                </Grid>
+
+                                <!-- Validation error -->
+                                <TextBlock Text="{Binding ErrorMessage}"
+                                           IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                           FontSize="10"
+                                           Foreground="{StaticResource BrushDanger}"
+                                           TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- ─── SUMMARY OVERLAY ──────────────────── -->
+                <ScrollViewer IsVisible="{Binding IsShowingSummary}"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="16,16,16,20" Spacing="0">
+
+                        <!-- Header -->
+                        <TextBlock Text="🎉" FontSize="38"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,4,0,6"/>
+                        <TextBlock Text="Session complete!"
+                                   FontSize="20" FontWeight="Bold"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,0,0,14"/>
+
+                        <!-- Stats card -->
+                        <Border Background="{DynamicResource BrushSurfaceDeep}" CornerRadius="10"
+                                Padding="14,12" Margin="0,0,0,10">
+                            <Grid RowDefinitions="Auto,10,Auto,10,Auto">
+
+                                <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                                    <TextBlock Grid.Column="0" Text="Full cycles"
+                                               FontSize="13" Foreground="{StaticResource BrushMuted}"/>
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding SessionSummary.CompletedCyclesText}"
+                                               FontSize="22" FontWeight="Bold"
+                                               Foreground="{StaticResource BrushAccentLight}"/>
+                                </Grid>
+
+                                <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
+                                    <TextBlock Grid.Column="0" Text="Tasks in partial cycle"
+                                               FontSize="13" Foreground="{StaticResource BrushMuted}"/>
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding SessionSummary.PartialText}"
+                                               FontSize="14" Foreground="{StaticResource BrushText}"/>
+                                </Grid>
+
+                                <Grid Grid.Row="4" ColumnDefinitions="*,Auto">
+                                    <TextBlock Grid.Column="0" Text="Total time"
+                                               FontSize="13" Foreground="{StaticResource BrushMuted}"/>
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding SessionSummary.TotalTimeText}"
+                                               FontSize="14" Foreground="{StaticResource BrushText}"/>
+                                </Grid>
+                            </Grid>
+                        </Border>
+
+                        <!-- Task history -->
+                        <TextBlock Text="TASK HISTORY"
+                                   FontSize="9" FontWeight="Bold"
+                                   Foreground="{StaticResource BrushMuted}"
+                                   Margin="2,0,0,6" Opacity="0.7"/>
+
+                        <Border Background="{DynamicResource BrushSurfaceDeep}" CornerRadius="10"
+                                Padding="6" Margin="0,0,0,14">
+                            <ItemsControl ItemsSource="{Binding SessionSummary.Records}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:TaskRunRecordDisplay">
+                                        <Border Margin="0,1" Padding="8,6" CornerRadius="7"
+                                                Background="{DynamicResource BrushSurfaceAlt}">
+                                            <Grid ColumnDefinitions="*,Auto,Auto,40">
+                                                <TextBlock Grid.Column="0"
+                                                           Text="{Binding TaskName}"
+                                                           FontSize="12"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           VerticalAlignment="Center"/>
+                                                <TextBlock Grid.Column="1"
+                                                           Text="{Binding AllocatedText}"
+                                                           FontSize="10"
+                                                           Foreground="{StaticResource BrushMuted}"
+                                                           VerticalAlignment="Center"
+                                                           Margin="6,0,4,0"/>
+                                                <TextBlock Grid.Column="2"
+                                                           Text="{Binding ActualText}"
+                                                           FontSize="10"
+                                                           Foreground="{StaticResource BrushMuted}"
+                                                           VerticalAlignment="Center"
+                                                           Margin="0,0,6,0"/>
+                                                <TextBlock Grid.Column="3"
+                                                           Text="{Binding StatusText}"
+                                                           Foreground="{Binding StatusColor}"
+                                                           FontSize="11"
+                                                           FontWeight="Medium"
+                                                           HorizontalAlignment="Right"
+                                                           VerticalAlignment="Center"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Border>
+
+                        <!-- Action buttons -->
+                        <Grid ColumnDefinitions="*,*">
+                            <Button Grid.Column="0"
+                                    Command="{Binding RestartWithSameTasksCommand}"
+                                    Classes="accent"
+                                    Margin="0,0,4,0"
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Center"
+                                    Padding="0,12">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Text="🔄" FontSize="14"/>
+                                    <TextBlock Text="Restart" FontSize="13"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Grid.Column="1"
+                                    Command="{Binding EditTasksCommand}"
+                                    Classes="secondary"
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Center"
+                                    Padding="0,12">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Text="✏" FontSize="14"/>
+                                    <TextBlock Text="Edit Tasks" FontSize="13"/>
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

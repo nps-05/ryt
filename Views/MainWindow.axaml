@@ -34,7 +34,7 @@
                     <!-- Logo -->
                     <StackPanel Grid.Column="0" Orientation="Horizontal"
                                 VerticalAlignment="Center" Spacing="6">
-                        <TextBlock Text="Ryt" FontSize="13" 
+                        <TextBlock Text="Ryt" FontSize="20" 
                         FontWeight="Bold" 
                         Foreground="{StaticResource BrushText}" 
                         VerticalAlignment="Center"/>
